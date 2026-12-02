@@ -323,7 +323,7 @@ export const LandingPage: React.FC = () => {
                   />
                 ) : (
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[10px] font-bold text-black">
-                    {user.full_name.charAt(0).toUpperCase()}
+                    {String(user.full_name || user.email || "U").charAt(0).toUpperCase()}
                   </span>
                 )}
                 <span className="max-w-[130px] truncate text-xs font-medium text-zinc-200">
