@@ -35,7 +35,7 @@ FastAPI + Async TaskRunner + EventBus
 - **AI Model:** Google Gemini API (configured via `GEMINI_MODEL`, default `gemini-3.6-flash`)
 
 ---
-
+     
 ## Folder Structure
 
 ```text
