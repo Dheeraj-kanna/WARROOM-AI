@@ -60,10 +60,16 @@ class AuthService:
         )
 
     def register(self, payload: RegisterRequest, response: Response) -> AuthResponse:
-        if self.repo.get_by_email(payload.email):
+        existing = self.repo.get_by_email(payload.email)
+        if existing:
+            detail = (
+                "An account with this email already exists via Google Sign-In. Please click 'Continue with Google' to sign in."
+                if existing.auth_provider == "google" and not existing.password_hash
+                else "An account with this email address already exists."
+            )
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="An account with this email address already exists.",
+                detail=detail,
             )
 
         now = utcnow()
@@ -107,6 +113,11 @@ class AuthService:
 
     def login(self, payload: LoginRequest, response: Response) -> AuthResponse:
         user = self.repo.get_by_email(payload.email)
+        if user and user.is_active and not user.password_hash:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="This account uses Google Sign-In. Please click 'Continue with Google' to sign in.",
+            )
         if not user or not user.is_active or not verify_password(payload.password, user.password_hash):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
