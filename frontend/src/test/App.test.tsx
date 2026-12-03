@@ -668,7 +668,7 @@ describe("WARROOM AI Frontend Suite", () => {
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: /Welcome back/i })).toBeInTheDocument();
     });
-    expect(screen.getByTestId("google-signin-button")).toBeInTheDocument();
+    expect(screen.queryByTestId("google-signin-button")).not.toBeInTheDocument();
     expect(screen.getByLabelText(/Email address/i)).toBeInTheDocument();
     expect(screen.getByLabelText("Password")).toBeInTheDocument();
   });
@@ -684,7 +684,9 @@ describe("WARROOM AI Frontend Suite", () => {
       expect(screen.getByRole("heading", { name: /One Problem\./i })).toBeInTheDocument();
     });
 
-    const logoutBtns = screen.getAllByRole("button", { name: /Log out/i });
+    fireEvent.click(screen.getAllByRole("button", { name: /Open profile menu/i })[0]);
+    expect(screen.getByText(SAMPLE_USER.email)).toBeInTheDocument();
+    const logoutBtns = screen.getAllByRole("menuitem", { name: /Log out/i });
     fireEvent.click(logoutBtns[0]);
 
     await waitFor(() => {
@@ -730,10 +732,8 @@ describe("WARROOM AI Frontend Suite", () => {
     fireEvent.click(screen.getByRole("button", { name: /Show password/i }));
     expect(pwdInput.type).toBe("text");
 
-    fireEvent.click(screen.getByTestId("google-signin-button"));
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      /Google OAuth Client ID is not configured|Google Sign-In script could not load/i
-    );
+    fireEvent.click(screen.getByRole("button", { name: /Sign In/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Please enter a valid email address/i);
 
     fireEvent.change(screen.getByLabelText(/Email address/i), { target: { value: "ada@warroom.ai" } });
     fireEvent.change(pwdInput, { target: { value: "StrongPass123" } });
@@ -766,7 +766,8 @@ describe("WARROOM AI Frontend Suite", () => {
 
     await waitFor(() => {
       expect(authApi.registerWithEmail).toHaveBeenCalledTimes(1);
-      expect(screen.getByRole("heading", { name: /One Problem\./i })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /Welcome back/i })).toBeInTheDocument();
+      expect(screen.getByText(/Account created successfully! Please sign in to continue\./i)).toBeInTheDocument();
     });
   });
 });

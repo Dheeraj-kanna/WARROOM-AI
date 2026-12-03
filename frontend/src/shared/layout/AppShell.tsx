@@ -5,13 +5,13 @@ import {
   History,
   LayoutDashboard,
   Loader2,
-  LogOut,
   PlusCircle,
   ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
 import { fetchHealth } from "@/shared/api/tasksApi";
 import { useAuthStore } from "@/features/auth/store/authStore";
+import { UserProfileMenu } from "@/features/auth/components/UserProfileMenu";
 import { useWarroomStore } from "@/features/warroom/store/warroomStore";
 import { AmbientNetwork } from "@/shared/components/AmbientNetwork";
 import { CursorAmbient } from "@/shared/components/CursorAmbient";
@@ -162,34 +162,8 @@ export const AppShell: React.FC<Props> = ({ children }) => {
           </div>
 
           {user && (
-            <div className="mt-3 glass-panel flex items-center justify-between gap-2.5 rounded-xl p-2.5">
-              <div className="flex min-w-0 items-center gap-2.5">
-                {user.picture_url ? (
-                  <img
-                    src={user.picture_url}
-                    alt={user.full_name}
-                    referrerPolicy="no-referrer"
-                    className="h-8 w-8 shrink-0 rounded-full object-cover"
-                  />
-                ) : (
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-black">
-                    {user.full_name.charAt(0).toUpperCase()}
-                  </span>
-                )}
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-semibold text-white">{user.full_name}</div>
-                  <div className="truncate text-[10px] text-zinc-400">{user.email}</div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                aria-label="Log out"
-                title="Log out"
-                className="shrink-0 rounded-lg border border-white/15 bg-white/[0.06] p-1.5 text-zinc-300 transition hover:bg-white hover:text-black"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-              </button>
+            <div className="mt-3">
+              <UserProfileMenu user={user} onLogout={handleLogout} placement="top-left" />
             </div>
           )}
         </div>
@@ -229,15 +203,9 @@ export const AppShell: React.FC<Props> = ({ children }) => {
               >
                 History
               </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                aria-label="Log out"
-                title="Log out"
-                className="apple-glass-pill flex h-7 w-7 items-center justify-center rounded-full text-zinc-200 transition hover:bg-white hover:text-black"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-              </button>
+              {user && (
+                <UserProfileMenu user={user} onLogout={handleLogout} placement="bottom-right" compact />
+              )}
             </div>
           </div>
         </header>

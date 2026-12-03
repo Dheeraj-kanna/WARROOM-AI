@@ -11,17 +11,14 @@ import {
   Mail,
   User,
 } from "lucide-react";
-import { loginWithGoogle, registerWithEmail } from "@/features/auth/api/authApi";
+import { logoutSession, registerWithEmail } from "@/features/auth/api/authApi";
 import { extractApiError } from "@/shared/api/client";
 import { AuthLayout } from "@/features/auth/components/AuthLayout";
-import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
-import { useAuthStore } from "@/features/auth/store/authStore";
 
 const EMAIL_RE = /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/;
 
 export const SignupPage: React.FC = () => {
   const navigate = useNavigate();
-  const { authConfig, setAuthenticated } = useAuthStore();
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -30,7 +27,6 @@ export const SignupPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const checks = useMemo(
@@ -43,20 +39,6 @@ export const SignupPage: React.FC = () => {
     ],
     [password, confirmPassword]
   );
-
-  const handleGoogleCredential = async (credential: string) => {
-    setError(null);
-    setGoogleLoading(true);
-    try {
-      const res = await loginWithGoogle(credential, true);
-      setAuthenticated(res.user, res.csrf_token);
-      navigate("/", { replace: true });
-    } catch (err) {
-      setError(extractApiError(err));
-    } finally {
-      setGoogleLoading(false);
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,14 +66,21 @@ export const SignupPage: React.FC = () => {
 
     setSubmitting(true);
     try {
-      const res = await registerWithEmail({
+      await registerWithEmail({
         full_name: cleanedName,
         email: cleanedEmail,
         password,
         confirm_password: confirmPassword,
       });
-      setAuthenticated(res.user, res.csrf_token);
-      navigate("/", { replace: true });
+      try {
+        await logoutSession();
+      } catch {
+        // Ignore if session cookie wasn't persisted; still route to Sign In.
+      }
+      navigate("/login", {
+        replace: true,
+        state: { signupSuccess: true, email: cleanedEmail },
+      });
     } catch (err) {
       setError(extractApiError(err));
     } finally {
@@ -113,21 +102,6 @@ export const SignupPage: React.FC = () => {
           <span>{error}</span>
         </div>
       )}
-
-      <GoogleSignInButton
-        clientId={authConfig?.google_client_id}
-        loading={googleLoading}
-        onCredential={handleGoogleCredential}
-        onError={(msg) => setError(msg)}
-      />
-
-      <div className="my-5 flex items-center gap-3">
-        <div className="h-px flex-1 bg-white/12" />
-        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
-          OR
-        </span>
-        <div className="h-px flex-1 bg-white/12" />
-      </div>
 
       <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
         <div>
@@ -241,7 +215,7 @@ export const SignupPage: React.FC = () => {
 
         <button
           type="submit"
-          disabled={submitting || googleLoading}
+          disabled={submitting}
           className="mt-1 flex h-[46px] w-full items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-black shadow-[0_12px_32px_rgba(255,255,255,0.22)] transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-65"
         >
           {submitting ? (

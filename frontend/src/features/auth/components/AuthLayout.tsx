@@ -88,7 +88,7 @@ export const AuthLayout: React.FC<Props> = ({ title, subtitle, children }) => {
             style={{ fontFamily: "var(--font-mono)" }}
             className="mt-4 text-center text-[10px] uppercase tracking-[0.1em] text-[var(--color-muted)]/80 lg:text-left"
           >
-            Argon2id • Google OAuth 2.0 • HttpOnly Sessions
+            Argon2id • HttpOnly Sessions
           </p>
         </div>
       </div>

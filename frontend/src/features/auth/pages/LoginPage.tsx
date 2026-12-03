@@ -1,10 +1,9 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
-import { loginWithEmail, loginWithGoogle } from "@/features/auth/api/authApi";
+import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
+import { loginWithEmail } from "@/features/auth/api/authApi";
 import { extractApiError } from "@/shared/api/client";
 import { AuthLayout } from "@/features/auth/components/AuthLayout";
-import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
 import { useAuthStore } from "@/features/auth/store/authStore";
 
 const EMAIL_RE = /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/;
@@ -12,36 +11,27 @@ const EMAIL_RE = /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/;
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { authConfig, setAuthenticated } = useAuthStore();
+  const { setAuthenticated } = useAuthStore();
 
-  const redirectTo =
-    (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || "/";
+  const locationState = location.state as {
+    from?: { pathname?: string };
+    signupSuccess?: boolean;
+    email?: string;
+  } | null;
+  const redirectTo = locationState?.from?.pathname || "/";
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(locationState?.email || "");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const handleGoogleCredential = async (credential: string) => {
-    setError(null);
-    setGoogleLoading(true);
-    try {
-      const res = await loginWithGoogle(credential, true);
-      setAuthenticated(res.user, res.csrf_token);
-      navigate(redirectTo, { replace: true });
-    } catch (err) {
-      setError(extractApiError(err));
-    } finally {
-      setGoogleLoading(false);
-    }
-  };
+  const [showSignupNotice, setShowSignupNotice] = useState(Boolean(locationState?.signupSuccess));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setShowSignupNotice(false);
 
     const trimmedEmail = email.trim().toLowerCase();
     if (!EMAIL_RE.test(trimmedEmail)) {
@@ -74,6 +64,16 @@ export const LoginPage: React.FC = () => {
       title="Welcome back"
       subtitle="Sign in to access your WARROOM AI multi-agent workspace."
     >
+      {showSignupNotice && !error && (
+        <div
+          role="status"
+          className="mb-5 flex items-start gap-2.5 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-xs leading-relaxed text-emerald-200"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+          <span>Account created successfully! Please sign in to continue.</span>
+        </div>
+      )}
+
       {error && (
         <div
           role="alert"
@@ -83,23 +83,6 @@ export const LoginPage: React.FC = () => {
           <span>{error}</span>
         </div>
       )}
-
-      {/* Prominent Primary Google OAuth Action */}
-      <GoogleSignInButton
-        clientId={authConfig?.google_client_id}
-        loading={googleLoading}
-        onCredential={handleGoogleCredential}
-        onError={(msg) => setError(msg)}
-      />
-
-      {/* OR Divider */}
-      <div className="my-5 flex items-center gap-3">
-        <div className="h-px flex-1 bg-white/12" />
-        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
-          OR
-        </span>
-        <div className="h-px flex-1 bg-white/12" />
-      </div>
 
       {/* Email / Password Form */}
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -167,7 +150,7 @@ export const LoginPage: React.FC = () => {
 
         <button
           type="submit"
-          disabled={submitting || googleLoading}
+          disabled={submitting}
           className="flex h-[46px] w-full items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-black shadow-[0_12px_32px_rgba(255,255,255,0.22)] transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-65"
         >
           {submitting ? (

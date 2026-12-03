@@ -19,6 +19,7 @@ import {
 import { CursorAmbient } from "@/shared/components/CursorAmbient";
 import { WarroomRobotCanvas } from "@/features/landing/components/WarroomRobotCanvas";
 import { useAuthStore } from "@/features/auth/store/authStore";
+import { UserProfileMenu } from "@/features/auth/components/UserProfileMenu";
 
 const PROMPTS = [
   "Create a distributed rate limiter with Redis clusters and automatic failover.",
@@ -313,34 +314,10 @@ export const LandingPage: React.FC = () => {
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             {user && (
-              <div className="hidden items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] py-1 pl-1.5 pr-3.5 sm:inline-flex">
-                {user.picture_url ? (
-                  <img
-                    src={user.picture_url}
-                    alt={user.full_name}
-                    referrerPolicy="no-referrer"
-                    className="h-6 w-6 rounded-full object-cover"
-                  />
-                ) : (
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[10px] font-bold text-black">
-                    {String(user.full_name || user.email || "U").charAt(0).toUpperCase()}
-                  </span>
-                )}
-                <span className="max-w-[130px] truncate text-xs font-medium text-zinc-200">
-                  {user.full_name}
-                </span>
+              <div className="hidden md:block">
+                <UserProfileMenu user={user} onLogout={handleLogout} placement="bottom-right" />
               </div>
             )}
-            <button
-              type="button"
-              onClick={handleLogout}
-              aria-label="Log out"
-              title="Log out"
-              className="apple-glass-pill hidden h-[34px] items-center gap-1.5 rounded-full px-3.5 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.16] hover:text-white md:inline-flex"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span>Log out</span>
-            </button>
             <button
               type="button"
               aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
